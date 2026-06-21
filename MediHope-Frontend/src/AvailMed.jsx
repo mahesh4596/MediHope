@@ -1,7 +1,24 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
 import { Link, useNavigate } from 'react-router-dom';
-import { FaMoon, FaSun, FaArrowLeft } from 'react-icons/fa';
+import { motion } from "framer-motion";
+import { 
+  ArrowLeft, 
+  Sun, 
+  Moon, 
+  Pill, 
+  Save, 
+  Edit3, 
+  Search, 
+  Mail, 
+  Phone, 
+  Tag, 
+  Building2, 
+  Calendar, 
+  Layers, 
+  Hash, 
+  FileText 
+} from 'lucide-react';
 import logo from "./assets/logo1.png";
 import { server_url } from "./config/url";
 
@@ -24,7 +41,7 @@ function AvailMed() {
   };
 
   const handleGoBack = () => {
-    navigate(-1); // Go back to previous page
+    navigate(-1);
   };
 
   useEffect(() => {
@@ -33,7 +50,7 @@ function AvailMed() {
     } else {
       document.documentElement.classList.remove("dark");
     }
-  }, []);
+  }, [darkMode]);
 
   const [formData, setFormData] = useState({
     emailid: "",
@@ -59,7 +76,6 @@ function AvailMed() {
       fd.append(prop, formData[prop]);
     }
 
-    // ✅ Validate all fields
     const { emailid, contactno, medicine, company, expdate, packing, qty } = formData;
 
     if (!emailid || !contactno || !medicine || !company || !expdate || !packing || !qty) {
@@ -72,17 +88,19 @@ function AvailMed() {
       return;
     }
 
-    // ✅ Save
-    const resp = await axios.post(url, fd, {
-      headers: { "Content-Type": "multipart/form-data" }
-    });
+    try {
+      const resp = await axios.post(url, fd, {
+        headers: { "Content-Type": "multipart/form-data" }
+      });
 
-    if (resp.data.status === true) {
-      alert(resp.data.msg);
-      // Navigate to donor dashboard to show the donated medicine
-      navigate('/donor/dashboard');
-    } else {
-      alert(resp.data.msg);
+      if (resp.data.status === true) {
+        alert(resp.data.msg);
+        navigate('/donor/dashboard');
+      } else {
+        alert(resp.data.msg);
+      }
+    } catch (err) {
+      alert("Server connection failed. Make sure your backend server is running.");
     }
   }
 
@@ -94,130 +112,216 @@ function AvailMed() {
       fd.append(prop, formData[prop]);
     }
 
-    const resp = await axios.post(url, fd, {
-      headers: { "Content-Type": "multipart/form-data" }
-    });
-
-    alert(resp.data.msg);
+    try {
+      const resp = await axios.post(url, fd, {
+        headers: { "Content-Type": "multipart/form-data" }
+      });
+      alert(resp.data.msg);
+    } catch (err) {
+      alert("Server connection failed. Make sure your backend server is running.");
+    }
   }
 
   return (
-    <div className="min-h-screen w-full bg-gradient-to-br from-gray-50 via-white to-gray-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 transition-colors duration-500 bg-fixed">
+    <div className={`min-h-screen w-full transition-colors duration-500 ${
+      darkMode 
+        ? "dark bg-slate-950 text-slate-100" 
+        : "bg-gradient-to-br from-indigo-50/50 via-purple-50/50 to-pink-50/50 text-slate-900"
+    } font-sans antialiased overflow-x-hidden pb-16`}>
+      
+      {/* Background Decorative Blobs */}
+      <div className="absolute top-0 right-1/4 w-96 h-96 bg-emerald-450/10 dark:bg-emerald-600/5 rounded-full blur-3xl pointer-events-none -z-10 animate-pulse"></div>
+      <div className="absolute bottom-10 left-1/4 w-96 h-96 bg-teal-400/10 dark:bg-teal-600/5 rounded-full blur-3xl pointer-events-none -z-10 animate-pulse duration-5000"></div>
+
       {/* Navbar */}
-      <nav className="fixed w-full z-50 px-6 py-4 flex justify-between items-center backdrop-blur-md bg-white/90 dark:bg-gray-900/90 shadow-lg border-b border-gray-200 dark:border-gray-700 transition-all duration-300">
-        <div className="flex items-center gap-3">
-          <Link to="/" className="flex items-center gap-3 hover:scale-105 transition-transform">
-            <img src={logo} alt="MediHope Logo" className="w-10 h-10 rounded-full shadow-md" />
-            <h1 className="text-xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 dark:from-indigo-400 dark:to-purple-400 bg-clip-text text-transparent">
+      <nav className="fixed w-full z-50 px-6 py-4 flex justify-between items-center bg-white/70 dark:bg-slate-950/70 backdrop-blur-md shadow-sm border-b border-slate-200/50 dark:border-slate-800/50">
+        <motion.div 
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          className="flex items-center gap-3 cursor-pointer group"
+        >
+          <Link to="/" className="flex items-center gap-3">
+            <img src={logo} alt="MediHope Logo" className="w-9 h-9 rounded-full shadow-md border border-indigo-200 dark:border-indigo-500/30 group-hover:rotate-12 transition-transform duration-300" />
+            <span className="text-xl font-bold bg-gradient-to-r from-indigo-600 to-purple-600 dark:from-indigo-400 dark:to-purple-400 bg-clip-text text-transparent tracking-wide">
               MediHope
-            </h1>
+            </span>
           </Link>
-        </div>
+        </motion.div>
         
-        <div className="flex items-center gap-4">
-          <button
+        <motion.div 
+          initial={{ opacity: 0, x: 20 }}
+          animate={{ opacity: 1, x: 0 }}
+          className="flex items-center gap-4"
+        >
+          <button 
             onClick={handleGoBack}
-            className="flex items-center gap-2 text-gray-700 dark:text-gray-200 hover:text-indigo-500 transition hover:scale-105"
+            className="flex items-center gap-1.5 text-sm font-semibold text-slate-650 dark:text-slate-350 hover:text-indigo-650 dark:hover:text-indigo-400 transition-colors"
           >
-            <FaArrowLeft className="text-sm" />
-            <span className="text-sm">Back</span>
+            <ArrowLeft className="w-4 h-4" />
+            <span>Go Back</span>
           </button>
-          <Link to="/" className="flex items-center gap-2 text-gray-700 dark:text-gray-200 hover:text-indigo-500 transition">
-            <FaArrowLeft className="text-sm" />
-            <span className="text-sm">Back to Home</span>
-          </Link>
+          
           <button
             onClick={toggleDarkMode}
-            className="p-2 rounded-full bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-yellow-400 hover:bg-gray-300 dark:hover:bg-gray-600 transition-all duration-200 shadow-lg"
+            className="p-2 rounded-full border border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 text-slate-700 dark:text-yellow-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all duration-200"
             title={darkMode ? "Light Mode" : "Dark Mode"}
           >
-            {darkMode ? <FaSun /> : <FaMoon />}
+            {darkMode ? <Sun className="w-4.5 h-4.5" /> : <Moon className="w-4.5 h-4.5" />}
           </button>
-        </div>
+        </motion.div>
       </nav>
 
       {/* Main Content */}
-      <div className="pt-24 pb-10 px-6 flex items-center justify-center">
-        <div className="w-full max-w-4xl bg-white/10 dark:bg-gray-800/50 backdrop-blur-xl shadow-2xl p-10 rounded-3xl border border-white/20 dark:border-gray-700/50 transition-all duration-300">
-          <div className="text-center mb-8">
-            <h2 className="text-4xl font-bold bg-gradient-to-r from-emerald-600 to-teal-600 dark:from-emerald-400 dark:to-teal-400 bg-clip-text text-transparent mb-4 flex items-center justify-center gap-3">
-              💊 Donate Medicine
+      <div className="pt-32 px-6 flex items-center justify-center max-w-4xl mx-auto">
+        <motion.div 
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="w-full bg-white dark:bg-slate-900/50 border border-slate-200/50 dark:border-slate-800/50 shadow-xl p-8 sm:p-10 rounded-3xl"
+        >
+          <div className="text-center mb-10">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-250/50 dark:border-emerald-800/30 mb-4">
+              <Pill className="w-3.5 h-3.5" /> Direct Medicine Donation
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-3">
+              Donate Surpluses & Unopened Medicines
             </h2>
-            <p className="text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
-              Share unused medicines with those in need. Your generous donation can save lives and provide relief to families.
+            <p className="text-slate-500 dark:text-slate-400 max-w-lg mx-auto text-sm sm:text-base leading-relaxed">
+              Share unused medicines with those in need. Make sure they are not expired and packaging is intact.
             </p>
           </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <InputField label="Email ID" name="emailid" value={formData.emailid} onChange={handleChange} />
-          <InputField label="Contact Number" name="contactno" type="tel" value={formData.contactno} onChange={handleChange} placeholder="Enter your phone number" />
-          <InputField label="Medicine Name" name="medicine" value={formData.medicine} onChange={handleChange} /> {/* ✅ fixed */}
-          <InputField label="Company" name="company" value={formData.company} onChange={handleChange} />
-          <InputField label="Expiry Date" name="expdate" type="date" value={formData.expdate} onChange={handleChange} />
-          <InputField label="Quantity" name="qty" type="number" value={formData.qty} onChange={handleChange} />
-        </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+            <InputField 
+              label="Email Address" 
+              name="emailid" 
+              type="email"
+              value={formData.emailid} 
+              onChange={handleChange} 
+              icon={<Mail className="w-4 h-4" />}
+            />
+            <InputField 
+              label="Contact Number" 
+              name="contactno" 
+              type="tel" 
+              value={formData.contactno} 
+              onChange={handleChange} 
+              placeholder="e.g. +91 9876543210"
+              icon={<Phone className="w-4 h-4" />}
+            />
+            <InputField 
+              label="Medicine Name" 
+              name="medicine" 
+              value={formData.medicine} 
+              onChange={handleChange} 
+              placeholder="e.g. Paracetamol 500mg"
+              icon={<Tag className="w-4 h-4" />}
+            />
+            <InputField 
+              label="Manufacturer / Company" 
+              name="company" 
+              value={formData.company} 
+              onChange={handleChange} 
+              placeholder="e.g. Cipla, GSK"
+              icon={<Building2 className="w-4 h-4" />}
+            />
+            <InputField 
+              label="Expiry Date" 
+              name="expdate" 
+              type="date" 
+              value={formData.expdate} 
+              onChange={handleChange} 
+              icon={<Calendar className="w-4 h-4" />}
+            />
+            <InputField 
+              label="Quantity" 
+              name="qty" 
+              type="number" 
+              value={formData.qty} 
+              onChange={handleChange} 
+              placeholder="e.g. 20"
+              icon={<Hash className="w-4 h-4" />}
+            />
+          </div>
 
-        <div className="grid grid-cols-1 gap-6 mt-6">
-          <InputField label="Packing" name="packing" value={formData.packing} onChange={handleChange} />
-        </div>
+          <div className="mt-6">
+            <InputField 
+              label="Packaging Details" 
+              name="packing" 
+              value={formData.packing} 
+              onChange={handleChange} 
+              placeholder="e.g. Strip of 10 tablets, Bottle 100ml"
+              icon={<Layers className="w-4 h-4" />}
+            />
+          </div>
 
-        <div className="mt-6">
-          <label className="block text-sm font-semibold mb-2 text-gray-700 dark:text-gray-300">Other Info</label>
-          <textarea
-            name="info"
-            value={formData.info}
-            onChange={handleChange}
-            rows="3"
-            placeholder="Add any special instructions or medicine condition..."
-            className="w-full p-3 rounded-xl bg-white/20 dark:bg-gray-700/50 placeholder-gray-500 dark:placeholder-gray-400 text-gray-800 dark:text-white border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:focus:ring-emerald-400 transition-all"
-          ></textarea>
-        </div>
+          <div className="mt-6">
+            <label className="flex items-center gap-1.5 text-sm font-semibold mb-2 text-slate-700 dark:text-slate-350">
+              <FileText className="w-4 h-4 text-indigo-500" />
+              <span>Other Information / Condition</span>
+            </label>
+            <textarea
+              name="info"
+              value={formData.info}
+              onChange={handleChange}
+              rows="3"
+              placeholder="List storage conditions, brand details, or matching parameters..."
+              className="w-full p-3 pl-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 placeholder-slate-400 dark:placeholder-slate-500 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:focus:ring-emerald-500 focus:border-transparent transition-all text-sm leading-relaxed"
+            ></textarea>
+          </div>
 
-        <div className="flex flex-col md:flex-row gap-4 mt-8 justify-between">
-          <input
-            type="button"
-            value="💊 Avail To Public"
-            onClick={doSave}
-            className="w-full md:w-1/2 py-3 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-600 hover:to-emerald-700 text-white rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all hover:-translate-y-0.5 cursor-pointer"
-          />
-          <input
-            type="button"
-            value="✏️ Update"
-            onClick={doUpdate}
-            className="w-full md:w-1/2 py-3 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all hover:-translate-y-0.5 cursor-pointer"
-          />
-        </div>
+          {/* Action Buttons */}
+          <div className="flex flex-col sm:flex-row gap-4 mt-10">
+            <button
+              onClick={doSave}
+              className="w-full sm:w-1/2 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-semibold shadow-md shadow-emerald-500/10 hover:shadow-emerald-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98"
+            >
+              <Save className="w-4 h-4" /> Avail To Public
+            </button>
+            <button
+              onClick={doUpdate}
+              className="w-full sm:w-1/2 py-3.5 rounded-2xl bg-gradient-to-r from-blue-500 to-indigo-650 hover:from-blue-650 hover:to-indigo-700 text-white font-semibold shadow-md shadow-blue-500/10 hover:shadow-blue-500/20 transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98"
+            >
+              <Edit3 className="w-4 h-4" /> Update Record
+            </button>
+          </div>
 
-        {/* Navigation to Listed Medicines */}
-        <div className="mt-8 text-center">
-          <p className="text-gray-600 dark:text-gray-300 mb-4">
-            Want to see all available medicines in our repository?
-          </p>
-          <Link
-            to="/listed-medicines"
-            className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-purple-500 to-pink-600 hover:from-purple-600 hover:to-pink-700 text-white rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all hover:-translate-y-0.5"
-          >
-            🔍 Browse All Medicines
-          </Link>
-        </div>
-        </div>
+          {/* Directory Lookup Footer Link */}
+          <div className="border-t border-slate-200/50 dark:border-slate-800/30 mt-10 pt-8 text-center">
+            <p className="text-sm text-slate-550 dark:text-slate-400 mb-4">
+              Looking for something else? Access the full medicine bank.
+            </p>
+            <Link
+              to="/listed-medicines"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-750 text-slate-800 dark:text-slate-200 font-semibold shadow-sm hover:shadow transition-all group"
+            >
+              <Search className="w-4 h-4 group-hover:scale-110 transition-transform" /> Browse Available Medicines
+            </Link>
+          </div>
+        </motion.div>
       </div>
     </div>
   );
 }
 
-function InputField({ label, name, type = "text", value, onChange, placeholder }) {
+function InputField({ label, name, type = "text", value, onChange, placeholder, icon }) {
   return (
-    <div>
-      <label className="block text-sm font-semibold mb-2 text-gray-700 dark:text-gray-300">{label}</label>
-      <input
-        type={type}
-        name={name}
-        value={value}
-        onChange={onChange}
-        placeholder={placeholder || label}
-        className="w-full p-3 rounded-xl bg-white/20 dark:bg-gray-700/50 placeholder-gray-500 dark:placeholder-gray-400 text-gray-800 dark:text-white border border-gray-300 dark:border-gray-600 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:focus:ring-emerald-400 transition-all"
-      />
+    <div className="flex flex-col">
+      <label className="block text-sm font-semibold mb-2 text-slate-750 dark:text-slate-350">{label}</label>
+      <div className="relative flex items-center">
+        {icon && (
+          <span className="absolute left-4 text-slate-400 dark:text-slate-500">
+            {icon}
+          </span>
+        )}
+        <input
+          type={type}
+          name={name}
+          value={value}
+          onChange={onChange}
+          placeholder={placeholder || label}
+          className={`w-full p-3.5 ${icon ? 'pl-11' : 'pl-4'} rounded-2xl bg-slate-50 dark:bg-slate-800/50 placeholder-slate-405 dark:placeholder-slate-500 text-slate-800 dark:text-slate-100 border border-slate-250/50 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 dark:focus:ring-emerald-500 focus:border-transparent transition-all text-sm`}
+        />
+      </div>
     </div>
   );
 }

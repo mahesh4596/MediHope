@@ -1,9 +1,11 @@
 require('dotenv').config();
 var express = require('express');
+const cron = require('node-cron');
 
 const donorRouter = require("./routes/donorRouter");
 const medicineRouter = require("./routes/medicineRouter");
 const needyRoutes = require("./routes/needyRoutes");
+const { deleteExpiredMedicines } = require("./Controllers/medicineController");
 
 var fileuploader=require("express-fileupload");
 
@@ -41,8 +43,21 @@ let mondodbAtlasUrl = process.env.mongo_url
 mongoose.connect(mondodbAtlasUrl)
   .then(() => {
     console.log("Connected to MongoDB Atlas successfully");
+
+    // ✅ Run once immediately on startup to clean any existing expired medicines
+    deleteExpiredMedicines();
+
+    // ✅ Schedule daily cleanup at midnight (00:00) every day
+    // Cron format: second minute hour day month weekday
+    cron.schedule('0 0 * * *', () => {
+      console.log('⏰ Running midnight cron: checking for expired medicines...');
+      deleteExpiredMedicines();
+    }, {
+      timezone: "Asia/Kolkata" // Indian Standard Time
+    });
+
+    console.log('🕐 Expired medicine auto-cleanup scheduled (daily at midnight IST)');
 })
   .catch((err) => {
     console.log(err.message);
 });
-

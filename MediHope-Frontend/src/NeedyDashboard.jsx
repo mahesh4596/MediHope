@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
 import {
-  FaMoon, FaSun, FaHome, FaSignOutAlt, FaUserPlus, FaList, FaPills
-} from "react-icons/fa";
+  Sun, Moon, Home, LogOut, UserPlus, List, Pill,
+  ArrowRight, RefreshCw, Users, HeartHandshake, Inbox
+} from "lucide-react";
 import axios from "axios";
 import logo from "./assets/logo1.png";
 import { server_url } from "./config/url";
@@ -15,8 +17,8 @@ export default function NeedyDashboard() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    document.documentElement.classList.toggle("dark", darkMode);
-    localStorage.setItem("darkMode", darkMode.toString());
+    if (darkMode) document.documentElement.classList.add("dark");
+    else document.documentElement.classList.remove("dark");
     loadNeedyData();
     loadMedicineData();
   }, [darkMode]);
@@ -27,8 +29,7 @@ export default function NeedyDashboard() {
     try {
       const res = await axios.get(server_url + "/needy/getall");
       setNeedyList(res.data.obj || []);
-    } catch (err) {
-      console.error("Failed to load needy data", err);
+    } catch {
       setNeedyList([]);
     }
   };
@@ -38,8 +39,7 @@ export default function NeedyDashboard() {
       setLoading(true);
       const res = await axios.get(server_url + "/medicine/fetch");
       setMedicineList(res.data.data || []);
-    } catch (err) {
-      console.error("Error loading medicine data", err);
+    } catch {
       setMedicineList([]);
     } finally {
       setLoading(false);
@@ -51,133 +51,165 @@ export default function NeedyDashboard() {
     navigate("/");
   };
 
+  const quickLinks = [
+    {
+      to: "/needy/register", label: "Register Person", sub: "Add a new beneficiary",
+      icon: <UserPlus className="w-6 h-6 text-white" />,
+      gradient: "from-indigo-500 to-violet-600", shadow: "shadow-indigo-500/20"
+    },
+    {
+      to: "/needy/list", label: "View Registry", sub: "All registered beneficiaries",
+      icon: <List className="w-6 h-6 text-white" />,
+      gradient: "from-blue-500 to-cyan-600", shadow: "shadow-blue-500/20"
+    },
+    {
+      to: "/listed-medicines", label: "Request Medicine", sub: "Explore available stock",
+      icon: <Pill className="w-6 h-6 text-white" />,
+      gradient: "from-purple-500 to-pink-600", shadow: "shadow-purple-500/20"
+    },
+  ];
+
   return (
-    <div className={`min-h-screen w-full overflow-x-hidden ${darkMode ? "dark bg-gray-900" : "bg-gradient-to-br from-indigo-50 via-blue-50 to-violet-50"} bg-fixed`}>
+    <div className={`min-h-screen w-full overflow-x-hidden transition-colors duration-500 font-sans antialiased ${
+      darkMode ? "dark bg-slate-950 text-slate-100" : "bg-gradient-to-br from-indigo-50/50 via-purple-50/30 to-slate-50 text-slate-900"
+    }`}>
+
+      {/* Background blobs */}
+      <div className="fixed top-0 left-1/4 w-96 h-96 bg-purple-400/5 dark:bg-purple-600/5 rounded-full blur-3xl pointer-events-none" />
+      <div className="fixed bottom-0 right-1/4 w-96 h-96 bg-indigo-400/5 dark:bg-indigo-600/5 rounded-full blur-3xl pointer-events-none" />
+
       {/* Navbar */}
-      <nav className="bg-gradient-to-r from-indigo-500 to-purple-600 dark:from-indigo-700 dark:to-purple-800 shadow-lg sticky top-0 z-50 w-full">
-        <div className="w-full px-4 md:px-6 py-3 md:py-4">
-          <div className="flex items-center justify-between max-w-7xl mx-auto">
-            <div className="flex items-center gap-2 md:gap-3">
-              <img src={logo} alt="NGO Logo" className="h-8 w-8 md:h-10 md:w-10 rounded-full" />
-              <h1 className="text-lg md:text-2xl font-bold text-white">
-                <span className="hidden sm:inline">Needy </span>Dash
-              </h1>
-            </div>
-            <div className="flex items-center gap-2 md:gap-4">
-              <Link
-                to="/"
-                className="flex items-center gap-1 md:gap-2 px-3 md:px-4 py-2 bg-white/20 hover:bg-white/30 text-white rounded-lg transition-all text-sm md:text-base min-h-[44px]"
-              >
-                <FaHome className="text-xs md:text-sm" />
-                <span className="hidden sm:inline">Home</span>
-              </Link>
-              <button
-                onClick={handleLogout}
-                className="flex items-center gap-1 md:gap-2 px-3 md:px-4 py-2 bg-white/20 hover:bg-white/30 text-white rounded-lg transition-all text-sm md:text-base min-h-[44px]"
-              >
-                <FaSignOutAlt className="text-xs md:text-sm" />
-                <span className="hidden sm:inline">Logout</span>
-              </button>
-              <button
-                onClick={toggleDarkMode}
-                className="p-2 bg-white/20 hover:bg-white/30 text-white rounded-lg transition-all min-h-[44px] min-w-[44px]"
-                title={darkMode ? "Light Mode" : "Dark Mode"}
-              >
-                {darkMode ? <FaSun className="text-sm md:text-base" /> : <FaMoon className="text-sm md:text-base" />}
-              </button>
-            </div>
+      <nav className="sticky top-0 z-50 w-full px-6 py-4 flex items-center justify-between bg-white/70 dark:bg-slate-950/70 backdrop-blur-md shadow-sm border-b border-slate-200/50 dark:border-slate-800/50">
+        <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} className="flex items-center gap-3">
+          <img src={logo} alt="MediHope" className="w-9 h-9 rounded-full shadow-md border border-purple-200 dark:border-purple-500/30" />
+          <div>
+            <span className="text-lg font-extrabold bg-gradient-to-r from-purple-600 to-indigo-600 dark:from-purple-400 dark:to-indigo-400 bg-clip-text text-transparent">MediHope</span>
+            <p className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 -mt-0.5 tracking-widest uppercase">Needy Portal</p>
           </div>
-        </div>
+        </motion.div>
+
+        <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} className="flex items-center gap-2">
+          <Link to="/" className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-350 hover:text-purple-600 dark:hover:text-purple-400 hover:bg-slate-100 dark:hover:bg-slate-800/50 transition-all">
+            <Home className="w-4 h-4" /><span className="hidden sm:inline">Home</span>
+          </Link>
+          <button onClick={handleLogout} className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/20 transition-all">
+            <LogOut className="w-4 h-4" /><span className="hidden sm:inline">Logout</span>
+          </button>
+          <button onClick={toggleDarkMode} className="p-2 rounded-full border border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 text-slate-700 dark:text-yellow-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">
+            {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          </button>
+        </motion.div>
       </nav>
 
-      {/* Main Content */}
-      <div className="w-full px-4 md:px-6 py-6 md:py-8">
-        <div className="max-w-7xl mx-auto">
-        {/* Dashboard Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 mb-6 md:mb-8">
-          <Link to="/needy/register" className="group">
-            <div className="bg-white dark:bg-gray-800 p-6 md:p-8 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 hover:shadow-xl transition-all group-hover:-translate-y-2">
-              <div className="text-center">
-                <div className="w-12 h-12 md:w-16 md:h-16 bg-gradient-to-r from-green-500 to-emerald-600 rounded-full flex items-center justify-center mx-auto mb-3 md:mb-4 group-hover:scale-110 transition-transform">
-                  <FaUserPlus className="text-white text-lg md:text-2xl" />
-                </div>
-                <h3 className="text-lg md:text-xl font-bold text-gray-800 dark:text-white mb-1 md:mb-2">Register Needy</h3>
-                <p className="text-gray-600 dark:text-gray-300 text-xs md:text-sm">Add new needy person</p>
+      <div className="max-w-6xl mx-auto px-6 py-10">
+
+        {/* Welcome Banner */}
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-10">
+          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight mb-2">
+            Community <span className="bg-gradient-to-r from-purple-600 to-indigo-600 dark:from-purple-400 dark:to-indigo-400 bg-clip-text text-transparent">Care Centre</span> 🏥
+          </h1>
+          <p className="text-slate-500 dark:text-slate-400">Manage beneficiary registrations and access available medicines.</p>
+        </motion.div>
+
+        {/* Stat chips */}
+        <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
+          className="grid grid-cols-3 gap-4 mb-10">
+          {[
+            { label: "Registered Needy", value: needyList.length, icon: <Users className="w-4 h-4 text-purple-500" /> },
+            { label: "Medicines Available", value: medicineList.length, icon: <Pill className="w-4 h-4 text-emerald-500" /> },
+            { label: "Partnerships", value: "Active", icon: <HeartHandshake className="w-4 h-4 text-rose-500" /> },
+          ].map((stat, i) => (
+            <div key={i} className="bg-white dark:bg-slate-900/50 border border-slate-200/50 dark:border-slate-800/30 rounded-2xl p-4 flex items-center gap-3 shadow-sm">
+              <div className="w-8 h-8 rounded-full bg-slate-50 dark:bg-slate-800 flex items-center justify-center">{stat.icon}</div>
+              <div>
+                <div className="text-xl font-extrabold">{stat.value}</div>
+                <div className="text-xs text-slate-500 dark:text-slate-400">{stat.label}</div>
               </div>
             </div>
-          </Link>
+          ))}
+        </motion.div>
 
-          <Link to="/needy/list" className="group">
-            <div className="bg-white dark:bg-gray-800 p-6 md:p-8 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 hover:shadow-xl transition-all group-hover:-translate-y-2">
-              <div className="text-center">
-                <div className="w-12 h-12 md:w-16 md:h-16 bg-gradient-to-r from-blue-500 to-cyan-600 rounded-full flex items-center justify-center mx-auto mb-3 md:mb-4 group-hover:scale-110 transition-transform">
-                  <FaList className="text-white text-lg md:text-2xl" />
+        {/* Quick Action Cards */}
+        <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
+          className="grid grid-cols-1 sm:grid-cols-3 gap-5 mb-10">
+          {quickLinks.map((card, i) => (
+            <Link to={card.to} key={i} className="group">
+              <motion.div whileHover={{ y: -6 }} transition={{ duration: 0.2 }}
+                className="bg-white dark:bg-slate-900/50 p-6 rounded-2xl border border-slate-200/50 dark:border-slate-800/30 shadow-sm hover:shadow-lg transition-all flex items-center gap-4">
+                <div className={`w-12 h-12 rounded-2xl bg-gradient-to-br ${card.gradient} shadow-md ${card.shadow} flex items-center justify-center group-hover:scale-110 transition-transform`}>
+                  {card.icon}
                 </div>
-                <h3 className="text-lg md:text-xl font-bold text-gray-800 dark:text-white mb-1 md:mb-2">View List</h3>
-                <p className="text-gray-600 dark:text-gray-300 text-xs md:text-sm">All registered needy people</p>
-              </div>
-            </div>
-          </Link>
-
-          <Link to="/listed-medicines" className="group">
-            <div className="bg-white dark:bg-gray-800 p-6 md:p-8 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700 hover:shadow-xl transition-all group-hover:-translate-y-2">
-              <div className="text-center">
-                <div className="w-12 h-12 md:w-16 md:h-16 bg-gradient-to-r from-purple-500 to-pink-600 rounded-full flex items-center justify-center mx-auto mb-3 md:mb-4 group-hover:scale-110 transition-transform">
-                  <FaPills className="text-white text-lg md:text-2xl" />
+                <div className="flex-1">
+                  <h3 className="font-bold text-base">{card.label}</h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">{card.sub}</p>
                 </div>
-                <h3 className="text-lg md:text-xl font-bold text-gray-800 dark:text-white mb-1 md:mb-2">Request Medicine</h3>
-                <p className="text-gray-600 dark:text-gray-300 text-xs md:text-sm">Explore available medicines</p>
+                <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-purple-500 group-hover:translate-x-1 transition-all" />
+              </motion.div>
+            </Link>
+          ))}
+        </motion.div>
+
+        {/* Available Medicines Panel */}
+        <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}
+          className="bg-white dark:bg-slate-900/50 border border-slate-200/50 dark:border-slate-800/30 rounded-2xl shadow-sm overflow-hidden">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between p-6 pb-4 border-b border-slate-200/50 dark:border-slate-800/30">
+            <div>
+              <h2 className="text-xl font-bold">Available Medicines</h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Medicines currently listed by donors for distribution</p>
+            </div>
+            <button onClick={loadMedicineData} className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all mt-3 sm:mt-0">
+              <RefreshCw className="w-3 h-3" /> Refresh
+            </button>
+          </div>
+
+          <div className="p-6">
+            {loading ? (
+              <div className="text-center py-12">
+                <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-purple-500 mx-auto mb-3" />
+                <p className="text-slate-500 dark:text-slate-400 text-sm">Loading medicines...</p>
               </div>
-            </div>
-          </Link>
-        </div>
-
-        {/* Recent Medicines */}
-        <div className="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-4 md:p-6 border border-gray-200 dark:border-gray-700">
-          <h2 className="text-xl md:text-2xl font-bold text-gray-800 dark:text-white mb-4 md:mb-6">Available Medicines</h2>
-
-          {loading ? (
-            <div className="text-center py-6 md:py-8">
-              <div className="animate-spin rounded-full h-10 w-10 md:h-12 md:w-12 border-b-2 border-indigo-500 mx-auto"></div>
-              <p className="text-gray-600 dark:text-gray-300 mt-3 md:mt-4 text-sm md:text-base">Loading medicines...</p>
-            </div>
-          ) : medicineList.length === 0 ? (
-            <div className="text-center py-6 md:py-8">
-              <FaPills className="text-4xl md:text-6xl text-gray-300 dark:text-gray-600 mx-auto mb-3 md:mb-4" />
-              <p className="text-lg md:text-xl text-gray-600 dark:text-gray-300 mb-3 md:mb-4">No medicines available</p>
-              <p className="text-gray-500 dark:text-gray-400 text-sm md:text-base">Check back later</p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-              {medicineList.slice(0, 6).map((med, index) => (
-                <div key={index} className="bg-gray-50 dark:bg-gray-700 p-4 md:p-6 rounded-xl border border-gray-200 dark:border-gray-600 hover:shadow-lg transition-all">
-                  <div className="flex items-start justify-between mb-3 md:mb-4">
-                    <div className="flex-1 pr-2">
-                      <h3 className="text-base md:text-lg font-bold text-gray-800 dark:text-white mb-2 break-words">{med.medicine}</h3>
-                      <div className="space-y-1 text-xs md:text-sm">
-                        <p className="text-gray-600 dark:text-gray-300">
-                          <span className="font-medium">Company:</span> <span className="truncate inline-block max-w-[120px] md:max-w-none">{med.company}</span>
-                        </p>
-                        <p className="text-gray-600 dark:text-gray-300">
-                          <span className="font-medium">Quantity:</span> {med.qty}
-                        </p>
-                        <p className="text-gray-600 dark:text-gray-300">
-                          <span className="font-medium">Expires:</span> <span className="truncate inline-block max-w-[100px] md:max-w-none">{med.expdate}</span>
-                        </p>
+            ) : medicineList.length === 0 ? (
+              <div className="text-center py-12">
+                <Inbox className="w-12 h-12 text-slate-300 dark:text-slate-600 mx-auto mb-3" />
+                <p className="font-semibold text-slate-600 dark:text-slate-300 mb-1">No medicines available</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400">Check back later when donors list new medicines</p>
+              </div>
+            ) : (
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {medicineList.slice(0, 6).map((med, index) => (
+                    <motion.div key={index}
+                      initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: index * 0.05 }}
+                      className="bg-slate-50 dark:bg-slate-800/50 p-5 rounded-xl border border-slate-200/50 dark:border-slate-700/50 hover:shadow-md transition-all">
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center shadow-md shadow-purple-500/20">
+                          <Pill className="w-5 h-5 text-white" />
+                        </div>
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-400 border border-purple-200/50 dark:border-purple-800/30">
+                          Available
+                        </span>
                       </div>
-                    </div>
-                    <div className="ml-2 md:ml-3">
-                      <div className="w-10 h-10 md:w-12 md:h-12 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-full flex items-center justify-center">
-                        <FaPills className="text-white text-sm md:text-lg" />
+                      <h3 className="font-bold text-base mb-2 break-words">{med.medicine}</h3>
+                      <div className="space-y-1">
+                        <p className="text-xs text-slate-500 dark:text-slate-400"><span className="font-semibold">Company:</span> {med.company}</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400"><span className="font-semibold">Quantity:</span> {med.qty} units</p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400"><span className="font-semibold">Expires:</span> {med.expdate ? new Date(med.expdate).toLocaleDateString('en-IN') : 'N/A'}</p>
                       </div>
-                    </div>
+                    </motion.div>
+                  ))}
+                </div>
+
+                {medicineList.length > 6 && (
+                  <div className="text-center mt-6">
+                    <Link to="/listed-medicines" className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-500 to-pink-600 text-white text-sm font-semibold hover:from-purple-600 hover:to-pink-700 transition-all shadow-md">
+                      <Pill className="w-4 h-4" /> View All Medicines
+                    </Link>
                   </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-        </div>
+                )}
+              </>
+            )}
+          </div>
+        </motion.div>
       </div>
     </div>
   );

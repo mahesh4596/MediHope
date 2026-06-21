@@ -24,14 +24,35 @@ async function doUpdate(req, res) {
   }
 }
 
-// Fetch All Medicines
+// Fetch All Non-Expired Medicines
 async function fetchAll(req, res) {
   try {
-    const allMeds = await MedColRef.find();
+    const today = new Date();
+    today.setHours(0, 0, 0, 0); // Start of today
+    // Only return medicines that are NOT expired
+    const allMeds = await MedColRef.find({ expdate: { $gte: today } });
     res.json({ status: true, data: allMeds });
   } catch (err) {
     res.json({ status: false, msg: err.message });
   }
 }
 
-module.exports = { doSave, doUpdate, fetchAll };
+// ✅ Auto-Delete Expired Medicines (called by cron job)
+async function deleteExpiredMedicines() {
+  try {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0); // Compare from start of today
+
+    const result = await MedColRef.deleteMany({ expdate: { $lt: today } });
+
+    if (result.deletedCount > 0) {
+      console.log(`🗑️  [CRON] Removed ${result.deletedCount} expired medicine(s) at ${new Date().toLocaleString()}`);
+    } else {
+      console.log(`✅ [CRON] No expired medicines found at ${new Date().toLocaleString()}`);
+    }
+  } catch (err) {
+    console.error("❌ [CRON] Error deleting expired medicines:", err.message);
+  }
+}
+
+module.exports = { doSave, doUpdate, fetchAll, deleteExpiredMedicines };
