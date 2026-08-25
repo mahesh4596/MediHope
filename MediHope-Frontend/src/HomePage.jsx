@@ -19,30 +19,9 @@ import {
 import logo from "./assets/logo1.png";
 
 export default function HomePage() {
-  const [darkMode, setDarkMode] = useState(() => {
-    return localStorage.getItem("darkMode") === "true";
-  });
+  const darkMode = true;
+
   const [isScrolled, setIsScrolled] = useState(false);
-
-  useEffect(() => {
-    if (darkMode) {
-      document.documentElement.classList.add("dark");
-    } else {
-      document.documentElement.classList.remove("dark");
-    }
-
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [darkMode]);
-
-  const toggleDarkMode = () => {
-    const newDark = !darkMode;
-    setDarkMode(newDark);
-    localStorage.setItem("darkMode", newDark.toString());
-  };
 
   const cardItems = [
     {
@@ -112,13 +91,7 @@ export default function HomePage() {
             Get Started
           </Link>
           
-          <button
-            onClick={toggleDarkMode}
-            className="p-2 rounded-full border border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 text-slate-700 dark:text-yellow-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all duration-200"
-            title={darkMode ? "Light Mode" : "Dark Mode"}
-          >
-            {darkMode ? <Sun className="w-4.5 h-4.5" /> : <Moon className="w-4.5 h-4.5" />}
-          </button>
+          
         </motion.div>
       </nav>
 
@@ -351,4 +324,3 @@ export default function HomePage() {
     </div>
   );
 }
-

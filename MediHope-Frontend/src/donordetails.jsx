@@ -11,18 +11,11 @@ import { server_url } from "./config/url";
 
 function DonorDetails() {
   const navigate = useNavigate();
-  const [darkMode, setDarkMode] = useState(() => localStorage.getItem("darkMode") === "true");
+  const darkMode = true;
 
-  useEffect(() => {
-    if (darkMode) document.documentElement.classList.add("dark");
-    else document.documentElement.classList.remove("dark");
-  }, [darkMode]);
+  
 
-  const toggleDarkMode = () => {
-    const n = !darkMode;
-    setDarkMode(n);
-    localStorage.setItem("darkMode", n.toString());
-  };
+  
 
   const [formData, setFormData] = useState({
     emailid: "", name: "", age: "", gender: "", curcity: "", curaddress: "",
@@ -137,9 +130,7 @@ function DonorDetails() {
           <button onClick={() => navigate(-1)} className="flex items-center gap-1.5 text-sm font-semibold text-slate-600 dark:text-slate-350 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">
             <ArrowLeft className="w-4 h-4" /><span className="hidden sm:inline">Go Back</span>
           </button>
-          <button onClick={toggleDarkMode} className="p-2 rounded-full border border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 text-slate-700 dark:text-yellow-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">
-            {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-          </button>
+          
         </motion.div>
       </nav>
 

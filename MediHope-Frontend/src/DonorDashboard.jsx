@@ -12,24 +12,16 @@ import { server_url } from './config/url';
 
 function DonorDashboard() {
   const navigate = useNavigate();
-  const [darkMode, setDarkMode] = useState(() => localStorage.getItem("darkMode") === "true");
+  const darkMode = true;
   const [donations, setDonations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [userEmail, setUserEmail] = useState(localStorage.getItem('donorEmail') || '');
   const [showEmailInput, setShowEmailInput] = useState(!localStorage.getItem('donorEmail'));
   const [emailInput, setEmailInput] = useState('');
 
-  useEffect(() => {
-    if (darkMode) document.documentElement.classList.add("dark");
-    else document.documentElement.classList.remove("dark");
-    if (userEmail) loadDonations();
-  }, [darkMode, userEmail]);
+  
 
-  const toggleDarkMode = () => {
-    const n = !darkMode;
-    setDarkMode(n);
-    localStorage.setItem("darkMode", n.toString());
-  };
+  
 
   const loadDonations = async () => {
     try {
@@ -107,9 +99,7 @@ function DonorDashboard() {
           <button onClick={handleLogout} className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/20 transition-all">
             <LogOut className="w-4 h-4" /><span className="hidden sm:inline">Logout</span>
           </button>
-          <button onClick={toggleDarkMode} className="p-2 rounded-full border border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 text-slate-700 dark:text-yellow-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">
-            {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-          </button>
+          
         </motion.div>
       </nav>
 

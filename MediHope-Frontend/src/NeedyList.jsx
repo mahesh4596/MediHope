@@ -11,25 +11,17 @@ import { server_url } from './config/url';
 
 function NeedyList() {
   const navigate = useNavigate();
-  const [darkMode, setDarkMode] = useState(() => localStorage.getItem("darkMode") === "true");
+  const darkMode = true;
   const [needyList, setNeedyList] = useState([]);
   const [filteredList, setFilteredList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
 
-  useEffect(() => {
-    if (darkMode) document.documentElement.classList.add("dark");
-    else document.documentElement.classList.remove("dark");
-    loadNeedyList();
-  }, [darkMode]);
+  
 
   useEffect(() => { filterList(); }, [needyList, searchTerm]);
 
-  const toggleDarkMode = () => {
-    const n = !darkMode;
-    setDarkMode(n);
-    localStorage.setItem("darkMode", n.toString());
-  };
+  
 
   const loadNeedyList = async () => {
     try {
@@ -81,9 +73,7 @@ function NeedyList() {
           <Link to="/" className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-350 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-slate-100 dark:hover:bg-slate-800/50 transition-all">
             <Home className="w-4 h-4" /><span className="hidden sm:inline">Home</span>
           </Link>
-          <button onClick={toggleDarkMode} className="p-2 rounded-full border border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 text-slate-700 dark:text-yellow-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">
-            {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-          </button>
+          
         </motion.div>
       </nav>
 

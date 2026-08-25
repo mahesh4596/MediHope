@@ -11,19 +11,14 @@ import { server_url } from "./config/url";
 
 export default function NeedyDashboard() {
   const navigate = useNavigate();
-  const [darkMode, setDarkMode] = useState(() => localStorage.getItem("darkMode") === "true");
+  const darkMode = true;
   const [needyList, setNeedyList] = useState([]);
   const [medicineList, setMedicineList] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    if (darkMode) document.documentElement.classList.add("dark");
-    else document.documentElement.classList.remove("dark");
-    loadNeedyData();
-    loadMedicineData();
-  }, [darkMode]);
+  
 
-  const toggleDarkMode = () => setDarkMode(!darkMode);
+  
 
   const loadNeedyData = async () => {
     try {
@@ -95,9 +90,7 @@ export default function NeedyDashboard() {
           <button onClick={handleLogout} className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-900/20 transition-all">
             <LogOut className="w-4 h-4" /><span className="hidden sm:inline">Logout</span>
           </button>
-          <button onClick={toggleDarkMode} className="p-2 rounded-full border border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 text-slate-700 dark:text-yellow-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all">
-            {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-          </button>
+          
         </motion.div>
       </nav>
 
