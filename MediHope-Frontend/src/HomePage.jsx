@@ -12,7 +12,9 @@ import {
   Users, 
   ShieldCheck,
   MapPin,
-  Sparkles
+  Sparkles,
+  Instagram,
+  Linkedin
 } from "lucide-react";
 import logo from "./assets/logo1.png";
 
@@ -158,7 +160,7 @@ export default function HomePage() {
         >
           <Link 
             to="/donate/medicine" 
-            className="w-full sm:w-auto px-8 py-4 rounded-full text-base font-semibold text-white bg-indigo-600 hover:bg-indigo-500 shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/35 transition-all flex items-center justify-center gap-2 group"
+            className="w-full sm:w-auto px-8 py-4 rounded-full text-base font-semibold text-white bg-indigo-600 hover:bg-indigo-500 shadow-lg shadow-indigo-500/25 hover:shadow-indigo-500/35 border border-transparent transition-all flex items-center justify-center gap-2 group"
           >
             Donate Medicine <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
           </Link>
@@ -205,7 +207,7 @@ export default function HomePage() {
 
               <Link 
                 to={card.link} 
-                className="inline-flex items-center gap-2 text-sm font-semibold text-indigo-600 dark:text-indigo-400 group-hover:text-indigo-500 transition-colors"
+                className="mt-4 inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-900/30 group-hover:bg-indigo-100 dark:group-hover:bg-indigo-900/50 transition-all w-fit border border-indigo-100 dark:border-indigo-800/50"
               >
                 Access Section <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </Link>
@@ -226,10 +228,10 @@ export default function HomePage() {
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 text-center">
             {[
-              { number: "1.2K+", label: "Needy Registered", icon: <Users className="w-5 h-5 text-indigo-500" /> },
-              { number: "850+", label: "Active Donors", icon: <Heart className="w-5 h-5 text-rose-500" /> },
-              { number: "5.7K+", label: "Medicines Donated", icon: <Pill className="w-5 h-5 text-emerald-500" /> },
-              { number: "24+", label: "Cities Covered", icon: <MapPin className="w-5 h-5 text-amber-500" /> },
+              { number: "1.2K+", label: "Needy Registered", icon: <Users className="w-7 h-7 text-indigo-600 dark:text-indigo-400" />, bg: "bg-indigo-50 dark:bg-indigo-900/30" },
+              { number: "850+", label: "Active Donors", icon: <Heart className="w-7 h-7 text-rose-600 dark:text-rose-400" />, bg: "bg-rose-50 dark:bg-rose-900/30" },
+              { number: "5.7K+", label: "Medicines Donated", icon: <Pill className="w-7 h-7 text-emerald-600 dark:text-emerald-400" />, bg: "bg-emerald-50 dark:bg-emerald-900/30" },
+              { number: "24+", label: "Cities Covered", icon: <MapPin className="w-7 h-7 text-amber-600 dark:text-amber-400" />, bg: "bg-amber-50 dark:bg-amber-900/30" },
             ].map((stat, i) => (
               <motion.div
                 key={i}
@@ -239,7 +241,7 @@ export default function HomePage() {
                 transition={{ duration: 0.4, delay: i * 0.05 }}
                 className="p-6 rounded-2xl bg-white dark:bg-slate-900/60 border border-slate-200/50 dark:border-slate-800/30 shadow-sm hover:shadow-md transition-all flex flex-col items-center justify-center"
               >
-                <div className="w-10 h-10 rounded-full bg-slate-50 dark:bg-slate-800 flex items-center justify-center mb-4">
+                <div className={`w-14 h-14 rounded-2xl ${stat.bg} flex items-center justify-center mb-4`}>
                   {stat.icon}
                 </div>
                 <div className="text-3xl font-extrabold bg-gradient-to-r from-slate-900 to-indigo-950 dark:from-white dark:to-indigo-200 bg-clip-text text-transparent mb-1">{stat.number}</div>
@@ -286,12 +288,12 @@ export default function HomePage() {
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
-          className="relative rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-xl bg-slate-900 aspect-video flex items-center justify-center p-8 text-center"
+          className="relative rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-xl bg-slate-900 flex items-center justify-center p-12 text-center h-full min-h-[300px]"
         >
           <div className="absolute inset-0 bg-gradient-to-tr from-indigo-500/10 to-transparent"></div>
           <div>
             <Activity className="w-16 h-16 text-indigo-500 animate-pulse mx-auto mb-4" />
-            <h4 className="text-xl font-bold text-white mb-2">Automated Verification</h4>
+            <h3 className="text-xl font-bold text-white mb-2">Automated Verification</h3>
             <p className="text-slate-400 text-xs max-w-xs mx-auto">Helping hospitals and donors deliver help quickly, transparently, and securely.</p>
           </div>
         </motion.div>
@@ -326,13 +328,15 @@ export default function HomePage() {
             <div className="flex space-x-3">
               <a href="https://www.instagram.com/i_.am._mahesh/" target="_blank" rel="noopener noreferrer"
                 className="w-8 h-8 rounded-full border border-slate-200 dark:border-slate-800 flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800 transition"
-                title="Instagram">
-                <span className="text-xs font-semibold">IG</span>
+                title="Instagram"
+                aria-label="Instagram">
+                <Instagram className="w-4 h-4" />
               </a>
               <a href="https://www.linkedin.com/in/mahesh-singla-999292324/" target="_blank" rel="noopener noreferrer"
                 className="w-8 h-8 rounded-full border border-slate-200 dark:border-slate-800 flex items-center justify-center hover:bg-slate-100 dark:hover:bg-slate-800 transition"
-                title="LinkedIn">
-                <span className="text-xs font-semibold">LN</span>
+                title="LinkedIn"
+                aria-label="LinkedIn">
+                <Linkedin className="w-4 h-4" />
               </a>
             </div>
           </div>
