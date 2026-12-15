@@ -9,7 +9,7 @@
 
 ## Key Features
 
-- **AI-Powered Aadhaar OCR Onboarding:** Needy/recipient users can upload photos of the front and back of their Aadhaar card. The backend uploads the images to **Cloudinary** and uses **Google Gemini (`gemini-2.0-flash`)** to extract Name, DOB, Gender, Aadhaar Number, and Address in structured JSON, auto-filling the registration form.
+- **AI-Powered Aadhaar OCR Onboarding:** Needy/recipient users can upload photos of the front and back of their Aadhaar card. The backend uploads the images to **Cloudinary** and uses **Google Gemini (`gemini-3.8-flash`)** to extract Name, DOB, Gender, Aadhaar Number, and Address in structured JSON, auto-filling the registration form.
 - **Role-Based Registration & Profiles:** Separate onboarding and profile update flows for **Donors** and **Needy/Recipients**, with profile and ID document uploads stored on Cloudinary.
 - **Medicine Donation & Listing:** Donors can list unused medicines with company name, expiry date, packing, quantity, and contact details.
 - **Expiry-Safe Medicine Discovery:** The `/medicine/fetch` endpoint filters out expired medicines (`expdate >= today`) so recipients only see valid, usable medicines.
@@ -25,7 +25,7 @@
 | **Frontend** | React 19, Vite 7, Tailwind CSS v4, Framer Motion, React Router DOM v7, Axios, Lucide React |
 | **Backend** | Node.js, Express 5, `express-fileupload`, `node-cron`, `cors`, `dotenv` |
 | **Database** | MongoDB Atlas, Mongoose 8 |
-| **AI & Cloud** | Google Generative AI (`@google/generative-ai` / `gemini-2.0-flash`), Cloudinary |
+| **AI & Cloud** | Google Generative AI (`@google/generative-ai` / `gemini-3.8-flash`), Cloudinary |
 | **Deployment** | Vercel / Netlify (Frontend), Render (Backend) |
 
 ---
